@@ -208,6 +208,11 @@ endpoints with a friendlier flow:
   the raw SQLite file. Open it directly in any SQLite viewer
   (e.g. the [SQLite Viewer VSCode extension](https://marketplace.visualstudio.com/items?itemName=qwtel.sqlite-viewer))
   without needing to run the app. Uses `GET /api/v1/admin/backup/sqlite`.
+- **Export CSV** — click *Export CSV*; downloads `strata-backup-YYYY-MM-DD.zip`, a
+  ZIP archive containing **8 denormalized CSV files** ready to open in Excel or Google Sheets
+  (see [Spreadsheet exports](#spreadsheet-exports-csv-and-xlsx) below).
+- **Export .xlsx** — click *Export .xlsx*; downloads `strata-backup-YYYY-MM-DD.xlsx`,
+  a single multi-sheet Excel workbook with the same 8 datasets — one click to open.
 - **Import** — click *Import*, pick a `.json` file with the file picker, review
   the parsed summary, then confirm. The confirm step is deliberate: import
   defaults to `replace` mode and overwrites your current data.
@@ -218,7 +223,55 @@ endpoints with a friendlier flow:
 > copying the file manually.
 
 Under the hood the JSON export/import uses `GET /api/v1/admin/backup` and
-`POST /api/v1/admin/restore`; the `.db` button uses `GET /api/v1/admin/backup/sqlite`.
+`POST /api/v1/admin/restore`; the `.db` button uses `GET /api/v1/admin/backup/sqlite`;
+CSV uses `GET /api/v1/admin/backup/csv`; XLSX uses `GET /api/v1/admin/backup/xlsx`.
+
+---
+
+## Spreadsheet exports (CSV and XLSX)
+
+These two formats are designed for **resilience and anti-lock-in**: if Strata
+ever becomes permanently unavailable, you can open your financial data directly
+in Excel or Google Sheets without scripts or database tools.
+
+### What's included
+
+Both formats produce the **same 8 datasets**, fully denormalized for human readability:
+
+| File / Sheet         | Contents                                                                                                |
+|----------------------|---------------------------------------------------------------------------------------------------------|
+| `assets.csv`         | id, name, assetTypeCode, assetTypeLabel, assetTypeGroup, categories (`;`-separated), tags (`;`-separated), quantity, disposed, createdAt, updatedAt |
+| `transactions.csv`   | id, assetId, **assetName**, type, unitPrice, quantity, currency, occurredAt, createdAt                  |
+| `asset_snapshots.csv`| id, assetId, **assetName**, value, observedAt, createdAt                                                |
+| `portfolio_snapshots.csv` | id, value, currency, notes, observedAt, createdAt                                                 |
+| `financing_scenarios.csv` | id, name, currency, inputsJson, createdAt, updatedAt                                              |
+| `asset_types.csv`    | id, code, label, group                                                                                  |
+| `categories.csv`     | id, name, parentId, **parentName**                                                                      |
+| `tags.csv`           | id, name                                                                                                |
+
+> [!TIP]
+> Human-readable labels (`assetName`, `assetTypeLabel`, `categories`, `tags`, `parentName`) are
+> denormalized alongside IDs so you can read and filter the spreadsheet without joining tables.
+
+### CSV specifics
+
+- **Encoding:** UTF-8 with BOM (`\uFEFF`) — Excel and LibreOffice open accented characters correctly.
+- **Delimiter:** comma (`,`), RFC 4180 escaping (fields containing commas, double-quotes, or newlines are double-quoted).
+- **Line endings:** `\r\n` (Windows-compatible).
+- **Dates:** ISO 8601 strings (e.g. `2026-11-29T12:00:00.000Z`).
+
+### XLSX specifics
+
+- 8 worksheets, one per dataset, with **bold header rows**.
+- Numeric columns (`quantity`, `unitPrice`, `value`) are stored as native Excel numbers.
+- Date columns are stored as native Excel dates.
+
+### Endpoints
+
+```
+GET /api/v1/admin/backup/csv   → application/zip
+GET /api/v1/admin/backup/xlsx  → application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+```
 
 ---
 
