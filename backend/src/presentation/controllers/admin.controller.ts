@@ -87,10 +87,73 @@ export class AdminController {
     @Res({ passthrough: true }) res: Response,
   ): Promise<StreamableFile> {
     const buffer = await this.backupService.exportSqliteFile();
+    return this.streamAttachment(res, buffer, 'application/x-sqlite3', 'db');
+  }
+
+  @Get('backup/csv')
+  @ApiOperation({
+    summary: 'Export all data as a ZIP archive of denormalized CSV files.',
+    description:
+      'Streams a `.zip` containing 8 UTF-8 BOM CSV files (Assets, Transactions, ' +
+      'AssetSnapshots, PortfolioSnapshots, FinancingScenarios, AssetTypes, Categories, Tags).',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'ZIP archive of CSV files.',
+    headers: {
+      'Content-Disposition': {
+        description: 'attachment; filename="strata-backup-YYYY-MM-DD.zip"',
+        schema: { type: 'string' },
+      },
+    },
+  })
+  async exportCsv(
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<StreamableFile> {
+    const buffer = await this.backupService.exportCsvZip();
+    return this.streamAttachment(res, buffer, 'application/zip', 'zip');
+  }
+
+  @Get('backup/xlsx')
+  @ApiOperation({
+    summary: 'Export all data as a multi-sheet Excel (.xlsx) workbook.',
+    description:
+      'Streams an `.xlsx` workbook with 8 denormalized worksheets ' +
+      '(Assets, Transactions, AssetSnapshots, PortfolioSnapshots, FinancingScenarios, ' +
+      'AssetTypes, Categories, Tags).',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Excel workbook file.',
+    headers: {
+      'Content-Disposition': {
+        description: 'attachment; filename="strata-backup-YYYY-MM-DD.xlsx"',
+        schema: { type: 'string' },
+      },
+    },
+  })
+  async exportXlsx(
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<StreamableFile> {
+    const buffer = await this.backupService.exportXlsx();
+    return this.streamAttachment(
+      res,
+      buffer,
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      'xlsx',
+    );
+  }
+
+  private streamAttachment(
+    res: Response,
+    buffer: Buffer,
+    contentType: string,
+    extension: string,
+  ): StreamableFile {
     const date = new Date().toISOString().split('T')[0];
     res.set({
-      'Content-Type': 'application/x-sqlite3',
-      'Content-Disposition': `attachment; filename="strata-backup-${date}.db"`,
+      'Content-Type': contentType,
+      'Content-Disposition': `attachment; filename="strata-backup-${date}.${extension}"`,
     });
     return new StreamableFile(buffer);
   }

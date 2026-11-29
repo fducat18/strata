@@ -1,5 +1,7 @@
 import request from 'supertest';
 import { App } from 'supertest/types';
+import JSZip from 'jszip';
+import ExcelJS from 'exceljs';
 import { createIsolatedE2EApp, E2ETestContext } from './helpers/e2e-setup.js';
 
 /**
@@ -184,6 +186,67 @@ describe('Admin backup/restore (e2e)', () => {
     // SQLite files start with the magic header "SQLite format 3"
     const body = res.body as Buffer;
     expect(body.subarray(0, 6).toString()).toBe('SQLite');
+  });
+
+  it('GET /admin/backup/csv returns 200 with a valid 8-CSV zip', async () => {
+    const http = ctx.app.getHttpServer() as unknown as App;
+    const res = await request(http)
+      .get('/api/v1/admin/backup/csv')
+      .buffer(true)
+      .parse((res, callback) => {
+        const chunks: Buffer[] = [];
+        res.on('data', (chunk: Buffer) => chunks.push(chunk));
+        res.on('end', () => callback(null, Buffer.concat(chunks)));
+      })
+      .expect(200);
+    expect(res.headers['content-type']).toMatch(/application\/zip/);
+    expect(res.headers['content-disposition']).toMatch(
+      /attachment; filename="strata-backup-\d{4}-\d{2}-\d{2}\.zip"/,
+    );
+    const zip = await JSZip.loadAsync(res.body as Buffer);
+    expect(Object.keys(zip.files).sort()).toEqual([
+      'asset_snapshots.csv',
+      'asset_types.csv',
+      'assets.csv',
+      'categories.csv',
+      'financing_scenarios.csv',
+      'portfolio_snapshots.csv',
+      'tags.csv',
+      'transactions.csv',
+    ]);
+    const assetsCsv = await zip.file('assets.csv')!.async('string');
+    expect(assetsCsv).toContain(assetId);
+  });
+
+  it('GET /admin/backup/xlsx returns 200 with a valid 8-sheet Excel workbook', async () => {
+    const http = ctx.app.getHttpServer() as unknown as App;
+    const res = await request(http)
+      .get('/api/v1/admin/backup/xlsx')
+      .buffer(true)
+      .parse((res, callback) => {
+        const chunks: Buffer[] = [];
+        res.on('data', (chunk: Buffer) => chunks.push(chunk));
+        res.on('end', () => callback(null, Buffer.concat(chunks)));
+      })
+      .expect(200);
+    expect(res.headers['content-type']).toMatch(
+      /application\/vnd\.openxmlformats-officedocument\.spreadsheetml\.sheet/,
+    );
+    expect(res.headers['content-disposition']).toMatch(
+      /attachment; filename="strata-backup-\d{4}-\d{2}-\d{2}\.xlsx"/,
+    );
+    const wb = new ExcelJS.Workbook();
+    await wb.xlsx.load((res.body as Buffer) as unknown as ArrayBuffer);
+    expect(wb.worksheets.map((w) => w.name)).toEqual([
+      'Assets',
+      'Transactions',
+      'AssetSnapshots',
+      'PortfolioSnapshots',
+      'FinancingScenarios',
+      'AssetTypes',
+      'Categories',
+      'Tags',
+    ]);
   });
 
   describe('merge mode', () => {

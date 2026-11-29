@@ -3,6 +3,11 @@ import { PrismaService } from '../../../infrastructure/prisma/prisma.service.js'
 import { Decimal } from 'decimal.js';
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
+import {
+  buildCsvZipBuffer,
+  buildTabularSheets,
+  buildXlsxBuffer,
+} from './tabular-export.js';
 
 /**
  * JSON backup format (schemaVersion = "1"):
@@ -72,6 +77,16 @@ export class BackupService {
       exportedAt: new Date().toISOString(),
       data: this.serialize(data),
     };
+  }
+
+  async exportCsvZip(): Promise<Buffer> {
+    const sheets = buildTabularSheets(await this.collectAll());
+    return buildCsvZipBuffer(sheets);
+  }
+
+  async exportXlsx(): Promise<Buffer> {
+    const sheets = buildTabularSheets(await this.collectAll());
+    return buildXlsxBuffer(sheets);
   }
 
   private async collectAll(): Promise<BackupData> {

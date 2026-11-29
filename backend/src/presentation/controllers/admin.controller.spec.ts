@@ -47,6 +47,8 @@ describe('AdminController', () => {
       exportBackup: jest.fn(),
       importBackup: jest.fn(),
       exportSqliteFile: jest.fn(),
+      exportCsvZip: jest.fn(),
+      exportXlsx: jest.fn(),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -114,6 +116,49 @@ describe('AdminController', () => {
       expect(mockRes.set).toHaveBeenCalledWith(
         expect.objectContaining({
           'Content-Type': 'application/x-sqlite3',
+        }),
+      );
+      expect(result).toBeDefined();
+    });
+  });
+
+  describe('exportCsv', () => {
+    it('returns a StreamableFile with zip headers', async () => {
+      const fakeZip = Buffer.from('PK\x03\x04fakezip');
+      backupService.exportCsvZip.mockResolvedValue(fakeZip);
+
+      const mockRes = { set: jest.fn() } as any;
+      const result = await controller.exportCsv(mockRes);
+
+      expect(backupService.exportCsvZip).toHaveBeenCalled();
+      expect(mockRes.set).toHaveBeenCalledWith(
+        expect.objectContaining({
+          'Content-Type': 'application/zip',
+          'Content-Disposition': expect.stringMatching(
+            /^attachment; filename="strata-backup-\d{4}-\d{2}-\d{2}\.zip"$/,
+          ),
+        }),
+      );
+      expect(result).toBeDefined();
+    });
+  });
+
+  describe('exportXlsx', () => {
+    it('returns a StreamableFile with xlsx headers', async () => {
+      const fakeXlsx = Buffer.from('PK\x03\x04fakexlsx');
+      backupService.exportXlsx.mockResolvedValue(fakeXlsx);
+
+      const mockRes = { set: jest.fn() } as any;
+      const result = await controller.exportXlsx(mockRes);
+
+      expect(backupService.exportXlsx).toHaveBeenCalled();
+      expect(mockRes.set).toHaveBeenCalledWith(
+        expect.objectContaining({
+          'Content-Type':
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          'Content-Disposition': expect.stringMatching(
+            /^attachment; filename="strata-backup-\d{4}-\d{2}-\d{2}\.xlsx"$/,
+          ),
         }),
       );
       expect(result).toBeDefined();

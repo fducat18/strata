@@ -566,4 +566,28 @@ describe('BackupService', () => {
       expect(result).toBe(fakeBuffer);
     });
   });
+
+  describe('Tabular exports (CSV zip & XLSX)', () => {
+    beforeEach(() => {
+      for (const prop of Object.values(mockPrismaService)) {
+        if (prop && typeof (prop as any).findMany === 'function') {
+          (prop as any).findMany.mockResolvedValue([]);
+        }
+      }
+    });
+
+    it('exportCsvZip collects all tables and returns a ZIP Buffer', async () => {
+      const buf = await service.exportCsvZip();
+      expect(Buffer.isBuffer(buf)).toBe(true);
+      expect(buf.subarray(0, 2).toString()).toBe('PK');
+      expect(mockPrismaService.asset.findMany).toHaveBeenCalled();
+    });
+
+    it('exportXlsx collects all tables and returns an XLSX Buffer', async () => {
+      const buf = await service.exportXlsx();
+      expect(Buffer.isBuffer(buf)).toBe(true);
+      expect(buf.subarray(0, 2).toString()).toBe('PK');
+      expect(mockPrismaService.asset.findMany).toHaveBeenCalled();
+    });
+  });
 });
