@@ -9,6 +9,7 @@ All Strata release notes, newest first.
 
 | Version | Highlights |
 |---|---|
+| [v1.7.0](./v1-7-0) | Spreadsheet export: Export CSV (.zip of 8 denormalized CSVs) and Export .xlsx (8-sheet Excel workbook) for resilience and anti-lock-in |
 | [v1.6.3](./v1-6-3) | Desktop startup seed PATH-independent: fixes "spawn tsx ENOENT" upgrade failure when launched from Finder/LaunchServices |
 | [v1.6.2](./v1-6-2) | Large JSON backups restore: 10 MiB request limit + exportedAt metadata accepted |
 | [v1.6.1](./v1-6-1) | NestJS 12 upgrade and stable backend dependency refresh |
