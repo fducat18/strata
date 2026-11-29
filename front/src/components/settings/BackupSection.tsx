@@ -2,8 +2,8 @@ import {
   Button, Card, CardHeader, CardTitle, CardDescription, CardContent,
   Dialog, DialogHeader, DialogTitle, DialogFooter,
 } from '@/components/ui';
-import { Download, Upload, CheckCircle, AlertCircle, Database } from 'lucide-react';
-import { useBackupExport } from './useBackupExport';
+import { Download, Upload, CheckCircle, AlertCircle, Database, FileSpreadsheet, FileArchive } from 'lucide-react';
+import { useBackupExport, type ExportFormat } from './useBackupExport';
 import { useBackupImport } from './useBackupImport';
 
 export function BackupSection() {
@@ -42,6 +42,24 @@ export function BackupSection() {
               <ExportButtonContent status={exporter.dbStatus} format="db" />
             </Button>
 
+            <Button
+              onClick={() => exporter.exportNow('csv')}
+              disabled={exporter.csvStatus === 'loading'}
+              variant="outline"
+              aria-label="Export backup as CSV zip"
+            >
+              <ExportButtonContent status={exporter.csvStatus} format="csv" />
+            </Button>
+
+            <Button
+              onClick={() => exporter.exportNow('xlsx')}
+              disabled={exporter.xlsxStatus === 'loading'}
+              variant="outline"
+              aria-label="Export backup as Excel"
+            >
+              <ExportButtonContent status={exporter.xlsxStatus} format="xlsx" />
+            </Button>
+
             <input
               ref={importer.fileInputRef}
               type="file"
@@ -63,6 +81,7 @@ export function BackupSection() {
           <p className="text-xs text-muted-foreground">
             Export JSON for portable backups or migration.
             Export .db to inspect data in a SQLite viewer (e.g. VSCode SQLite extension).
+            Export CSV (.zip) or .xlsx for direct use in Excel or Google Sheets.
           </p>
           {step === 'error' && errors.length > 0 && (
             <div role="alert" className="text-sm text-destructive">
@@ -110,12 +129,14 @@ function ExportButtonContent({
   format,
 }: {
   status: ReturnType<typeof useBackupExport>['jsonStatus'];
-  format: 'json' | 'db';
+  format: ExportFormat;
 }) {
-  if (status === 'loading') return <>{format === 'db' ? 'Exporting…' : 'Exporting…'}</>;
+  if (status === 'loading') return <>Exporting…</>;
   if (status === 'success') return <><CheckCircle className="h-4 w-4 text-green-500" /> Exported!</>;
   if (status === 'error') return <><AlertCircle className="h-4 w-4 text-destructive" /> Failed</>;
   if (format === 'db') return <><Database className="h-4 w-4" /> Export .db</>;
+  if (format === 'csv') return <><FileArchive className="h-4 w-4" /> Export CSV</>;
+  if (format === 'xlsx') return <><FileSpreadsheet className="h-4 w-4" /> Export .xlsx</>;
   return <><Download className="h-4 w-4" /> Export JSON</>;
 }
 

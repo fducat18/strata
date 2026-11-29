@@ -51,4 +51,36 @@ describe('backupApi', () => {
     expect(clickSpy).toHaveBeenCalled();
     expect(revokeObjectURLSpy).toHaveBeenCalledWith('blob:fake-url');
   });
+
+  it('exportCsv calls GET /admin/backup/csv with blob responseType and triggers zip download', async () => {
+    const fakeBlob = new Blob(['PK'], { type: 'application/zip' });
+    mockGet.mockResolvedValue({ data: fakeBlob });
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:csv-url');
+    vi.spyOn(URL, 'revokeObjectURL').mockReturnValue(undefined);
+    const anchor = { href: '', download: '', click: vi.fn() };
+    vi.spyOn(document, 'createElement').mockReturnValue(anchor as unknown as HTMLElement);
+
+    await backupApi.exportCsv();
+
+    expect(mockGet).toHaveBeenCalledWith('/admin/backup/csv', { responseType: 'blob' });
+    expect(anchor.download).toMatch(/^strata-backup-\d{4}-\d{2}-\d{2}\.zip$/);
+    expect(anchor.click).toHaveBeenCalled();
+  });
+
+  it('exportXlsx calls GET /admin/backup/xlsx with blob responseType and triggers xlsx download', async () => {
+    const fakeBlob = new Blob(['PK'], {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    });
+    mockGet.mockResolvedValue({ data: fakeBlob });
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:xlsx-url');
+    vi.spyOn(URL, 'revokeObjectURL').mockReturnValue(undefined);
+    const anchor = { href: '', download: '', click: vi.fn() };
+    vi.spyOn(document, 'createElement').mockReturnValue(anchor as unknown as HTMLElement);
+
+    await backupApi.exportXlsx();
+
+    expect(mockGet).toHaveBeenCalledWith('/admin/backup/xlsx', { responseType: 'blob' });
+    expect(anchor.download).toMatch(/^strata-backup-\d{4}-\d{2}-\d{2}\.xlsx$/);
+    expect(anchor.click).toHaveBeenCalled();
+  });
 });

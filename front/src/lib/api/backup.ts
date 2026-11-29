@@ -22,15 +22,23 @@ function triggerDownload(blob: Blob, filename: string): void {
   URL.revokeObjectURL(url);
 }
 
+async function downloadBinaryBackup(
+  endpoint: string,
+  extension: string,
+): Promise<void> {
+  const response = await api.get(endpoint, { responseType: 'blob' });
+  const date = new Date().toISOString().split('T')[0];
+  triggerDownload(response.data as Blob, `strata-backup-${date}.${extension}`);
+}
+
 export const backupApi = {
   export: () => api.get<BackupPayload>('/admin/backup').then((r) => r.data),
   restore: (payload: BackupPayload) =>
     api.post('/admin/restore', payload).then((r) => r.data),
-  exportDb: async (): Promise<void> => {
-    const response = await api.get('/admin/backup/sqlite', {
-      responseType: 'blob',
-    });
-    const date = new Date().toISOString().split('T')[0];
-    triggerDownload(response.data as Blob, `strata-backup-${date}.db`);
-  },
+  exportDb: (): Promise<void> =>
+    downloadBinaryBackup('/admin/backup/sqlite', 'db'),
+  exportCsv: (): Promise<void> =>
+    downloadBinaryBackup('/admin/backup/csv', 'zip'),
+  exportXlsx: (): Promise<void> =>
+    downloadBinaryBackup('/admin/backup/xlsx', 'xlsx'),
 };

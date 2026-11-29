@@ -13,8 +13,6 @@ test.beforeAll(async ({ request }) => {
 test('export downloads a JSON file (skipped if backend is down)', async ({ page }) => {
   test.skip(!backendOk, 'Backend not reachable — export needs API');
   await page.goto('/settings');
-  // Wait for the React island to hydrate before clicking, otherwise the click
-  // hits the SSR'd HTML before its event handler is attached.
   const exportBtn = page.getByRole('button', { name: /Export backup as JSON/i });
   await expect(exportBtn).toBeVisible();
   await page.waitForLoadState('networkidle');
@@ -23,6 +21,32 @@ test('export downloads a JSON file (skipped if backend is down)', async ({ page 
     exportBtn.click(),
   ]);
   expect(download.suggestedFilename()).toMatch(/^strata-backup-\d{4}-\d{2}-\d{2}\.json$/);
+});
+
+test('export CSV downloads a zip file (skipped if backend is down)', async ({ page }) => {
+  test.skip(!backendOk, 'Backend not reachable — export needs API');
+  await page.goto('/settings');
+  const exportBtn = page.getByRole('button', { name: /Export backup as CSV zip/i });
+  await expect(exportBtn).toBeVisible();
+  await page.waitForLoadState('networkidle');
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    exportBtn.click(),
+  ]);
+  expect(download.suggestedFilename()).toMatch(/^strata-backup-\d{4}-\d{2}-\d{2}\.zip$/);
+});
+
+test('export xlsx downloads an Excel file (skipped if backend is down)', async ({ page }) => {
+  test.skip(!backendOk, 'Backend not reachable — export needs API');
+  await page.goto('/settings');
+  const exportBtn = page.getByRole('button', { name: /Export backup as Excel/i });
+  await expect(exportBtn).toBeVisible();
+  await page.waitForLoadState('networkidle');
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    exportBtn.click(),
+  ]);
+  expect(download.suggestedFilename()).toMatch(/^strata-backup-\d{4}-\d{2}-\d{2}\.xlsx$/);
 });
 
 test('import opens confirm dialog with parsed counts', async ({ page }) => {
