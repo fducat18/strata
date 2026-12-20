@@ -40,5 +40,5 @@ The logo becomes the pyramid of seven coloured layers that closes the home page 
 - **Actual changes**: as planned, plus an SVG favicon on both sites. The PNG favicons remain as fallbacks. The README shows the mark with the name, and switches version with the GitHub theme.
 - **Deviations**: the smallest desktop icons (up to 32 pixels, and the two smallest Windows tiles) also use the four-bar version. The script merges them into the `.ico` and `.icns` files written by the Tauri CLI.
 - **Test results**: docs tests (13) and build pass; backend unit 362 (97.3% statements) and e2e 80; frontend build, unit 501 (95.96%) and e2e 39, against a throwaway database; release tooling. Not run: a full desktop build.
-- **Commit SHA(s)**: to be added at commit time.
+- **Commits**: `0f5831b` (feature), `bab205d` (release v1.9.0).
 - **Key discoveries**: the previous logo file was only 48 pixels wide, and every desktop icon had been enlarged from it.
