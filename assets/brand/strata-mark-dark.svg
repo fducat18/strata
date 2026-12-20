@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Strata">
+  <rect width="512" height="512" fill="#0f172a"/>
+  <rect x="76.8" y="353.871" width="358.4" height="27.569" rx="8.271" fill="#3b82f6"/>
+  <rect x="93.342" y="316.652" width="325.317" height="27.569" rx="8.271" fill="#34d399"/>
+  <rect x="109.883" y="279.434" width="292.234" height="27.569" rx="8.271" fill="#14b8a6"/>
+  <rect x="126.425" y="242.215" width="259.151" height="27.569" rx="8.271" fill="#fb923c"/>
+  <rect x="142.966" y="204.997" width="226.068" height="27.569" rx="8.271" fill="#fbbf24"/>
+  <rect x="159.508" y="167.778" width="192.985" height="27.569" rx="8.271" fill="#f472b6"/>
+  <rect x="176.049" y="130.56" width="159.902" height="27.569" rx="8.271" fill="#a78bfa"/>
+</svg>

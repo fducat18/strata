@@ -14,12 +14,15 @@ export default defineConfig({
     starlight({
       title: 'Strata',
       description: 'Collect. Track. Grow. — Strata personal asset manager.',
-      logo: { src: './src/assets/logo.avif', replacesTitle: false },
-      favicon: '/favicon-32x32.png',
+      logo: { src: './src/assets/logo.svg', replacesTitle: false },
+      favicon: '/favicon.svg',
       social: [
         { icon: 'github', label: 'GitHub', href: 'https://github.com/fducat18/strata' },
       ],
       head: [
+        // Fallbacks for browsers without SVG favicons, and the iOS home screen icon.
+        { tag: 'link', attrs: { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/docs/favicon-32x32.png' } },
+        { tag: 'link', attrs: { rel: 'apple-touch-icon', sizes: '180x180', href: '/docs/apple-touch-icon.png' } },
         {
           tag: 'script',
           attrs: {

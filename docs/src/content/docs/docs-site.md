@@ -48,6 +48,7 @@ adapter: node({ mode: 'standalone' }),
 
 ```
 docs/
+├── brand/               ← Source of the logo, favicons and app icons (see below)
 ├── film/                ← Source of the home page film (see below)
 ├── public/video/        ← Exported film and poster
 ├── src/
@@ -124,6 +125,28 @@ npm test               # Checks the figures, every scene, the soundtrack, and th
 Exporting needs `ffmpeg` and the Playwright install of `front/`. The site build does not: the exported files are committed. After changing `film/`, export again and update the text version in `src/components/DemoFilm.astro`.
 
 The player fetches the whole file when the visitor presses play, then plays it with sound and returns to the poster at the end. The production host answers range requests with the full file, and Safari normally needs range support to stream a video.
+
+## Logo and Icons
+
+The logo is the pyramid of coloured layers that closes the home page film: one bar per asset. `docs/brand/mark.js` defines the shape and reads its colours from `docs/film/data.js`. Every other file is generated and committed.
+
+| File | Use |
+|---|---|
+| `assets/brand/strata-mark` | Transparent background |
+| `assets/brand/strata-mark-white`, `strata-mark-dark` | White or dark background |
+| `assets/brand/strata-mark-mono-black`, `strata-mark-mono-white` | Single colour, transparent |
+| `assets/brand/strata-logo-light`, `strata-logo-dark` | Mark and name, for light or dark pages |
+| `docs/public/`, `front/public/` | Favicons and iOS home screen icon |
+| `src-tauri/icons/` | Desktop and mobile application icons |
+
+Each variant in `assets/brand/` exists as SVG and PNG. Favicons and the smallest application icons use four thicker bars, because seven are unreadable at 16 pixels.
+
+```bash
+npm ci               # Once, at the repository root: provides the Tauri CLI
+cd docs
+npm run brand:export # Writes every file above
+npm test             # Checks that the committed files match the source
+```
 
 ## Running Locally
 

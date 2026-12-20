@@ -1,4 +1,7 @@
-![Strata logo](assets/logo.avif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/brand/strata-logo-dark.svg">
+  <img src="assets/brand/strata-logo-light.svg" alt="Strata logo" width="320">
+</picture>
 
 [![CI](https://github.com/fducat18/strata/actions/workflows/ci.yml/badge.svg)](https://github.com/fducat18/strata/actions/workflows/ci.yml)
 [![Coverage: backend](https://codecov.io/gh/fducat18/strata/graph/badge.svg?flag=backend)](https://codecov.io/gh/fducat18/strata)

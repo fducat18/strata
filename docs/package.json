@@ -9,7 +9,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "test": "node --test film/film.test.mjs",
+    "test": "node --test film/film.test.mjs brand/brand.test.mjs",
+    "brand:export": "node brand/render.mjs",
     "film:preview": "node film/render.mjs preview",
     "film:export": "node film/render.mjs"
   },
