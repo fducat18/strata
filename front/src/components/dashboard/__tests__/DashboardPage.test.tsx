@@ -127,4 +127,34 @@ describe('DashboardPage', () => {
     // The liability value should have the negative prefix (−)
     expect(screen.getByText(/−/)).toBeInTheDocument();
   });
+
+  describe('period change', () => {
+    const makeAsset = (id: string, group: string, entries: [string, string][]) => ({
+      id, name: id, disposed: false, assetType: { id: group, code: group, label: group, group }, categories: [], tags: [], transactions: [],
+      quantity: null, createdAt: '', updatedAt: '', currentValue: entries[0][1],
+      snapshots: entries.map(([date, value]) => ({ id: `${id}-${date}`, assetId: id, value, observedAt: `${date}T12:00:00.000Z`, createdAt: '' })),
+    });
+
+    it('shows the change on Net Worth and Total Assets but not on Total Liabilities', () => {
+      const assets = [
+        makeAsset('savings', 'SAVINGS', [['2026-12-20', '1100'], ['2026-11-18', '1000']]),
+        makeAsset('loan', 'LIABILITIES', [['2026-11-18', '500']]),
+      ];
+      mockUseAssets.mockReturnValue({ isLoading: false, data: assets, isError: false, refetch: vi.fn() } as any);
+      mockUseCurrentPortfolioValue.mockReturnValue({ isLoading: false, data: { value: '600', currency: 'EUR' }, isError: false, refetch: vi.fn() } as any);
+
+      render(<DashboardPage />);
+      expect(screen.getAllByText(/vs Nov 18, 2026/)).toHaveLength(2);
+      expect(screen.getByText('Assets minus liabilities').parentElement).toHaveTextContent('20.0% vs Nov 18, 2026');
+      expect(screen.getByText('Total Assets').closest('a')).toHaveTextContent('10.0% vs Nov 18, 2026');
+      expect(screen.getByText('Total Liabilities').closest('a')).not.toHaveTextContent('vs');
+    });
+
+    it('shows nothing when there is a single entry period', () => {
+      mockUseAssets.mockReturnValue({ isLoading: false, data: [makeAsset('savings', 'SAVINGS', [['2026-12-20', '1100']])], isError: false, refetch: vi.fn() } as any);
+      mockUseCurrentPortfolioValue.mockReturnValue({ isLoading: false, data: { value: '1100', currency: 'EUR' }, isError: false, refetch: vi.fn() } as any);
+      render(<DashboardPage />);
+      expect(screen.queryByText(/vs /)).not.toBeInTheDocument();
+    });
+  });
 });

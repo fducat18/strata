@@ -25,7 +25,7 @@ front/src/
 ├── components/
 │   ├── ui/              ← Reusable UI primitives (Button, Card, Table, Badge…)
 │   ├── layout/          ← AppShell, Sidebar, Header, VersionBadge
-│   ├── dashboard/       ← Dashboard widgets (NetWorthChart, AllocationChart, SnapshotTable)
+│   ├── dashboard/       ← Dashboard widgets (NetWorthChart, AllocationChart, PeriodChange)
 │   ├── assets/          ← Asset list, detail, create/edit forms
 │   ├── financing/       ← Saved financing scenarios, input form, comparison and timelines
 │   ├── categories/      ← Category tree with CRUD
@@ -44,13 +44,17 @@ front/src/
 
 | Route | Description |
 |-------|------------|
-| `/` | Dashboard — net worth chart, allocation chart, recent snapshots |
+| `/` | Dashboard — totals with change since the previous period, net worth chart, allocation chart |
 | `/assets` | Asset list with search, filters, create, and sortable columns |
 | `/assets/:id` | Asset detail — snapshots, transactions, tags, categories |
 | `/categories` | Category tree with CRUD |
 | `/tags` | Tag list with CRUD |
 | `/financing` | Save financing assumptions and compare cash, partial down payment, and full loan options |
 | `/settings` | Theme toggle, backup export/import |
+
+### Dashboard period change
+
+`getPreviousPeriodReference()` in `lib/utils/periodChange.ts` derives the reference date and totals from the assets returned by `GET /api/v1/assets`; `PeriodChange` renders the line on the Net Worth and Total Assets cards. Months are read in UTC because snapshot dates are stored as UTC midnight. A disposed asset is included when its `disposalDate` is after the reference date. See [Change Since the Previous Period](/docs/features/#change-since-the-previous-period) for the rules.
 
 ### Asset list sorting
 

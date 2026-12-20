@@ -33,3 +33,7 @@ All endpoints are prefixed with `/api/v1`.
 | Financing Scenarios | `/api/v1/financing-scenarios` | Save, compare, recalculate, and delete hypothetical purchase financing plans |
 | Admin | `/api/v1/admin` | Backup, restore, health check |
 | Version | `/api/v1/version` | Application version info |
+
+### Asset dates
+
+Asset responses include `acquisitionDate` and `disposalDate`, ISO dates read from the asset's ACQUIRE and DISPOSE transactions. `disposalDate` is `null` while the asset is held.

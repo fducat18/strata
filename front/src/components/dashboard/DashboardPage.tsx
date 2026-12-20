@@ -3,8 +3,10 @@ import { Card, CardHeader, CardTitle, CardContent, Loading, Button } from '@/com
 import { TrendingUp, AlertCircle, TrendingDown, Package } from 'lucide-react';
 import { NetWorthChart } from './NetWorthChart';
 import { AllocationChart } from './AllocationChart';
+import { PeriodChange } from './PeriodChange';
 import { formatMoney, toDecimal } from '@/lib/format';
 import { appHref } from '@/lib/appPath';
+import { getPreviousPeriodReference } from '@/lib/utils/periodChange';
 import { useLocale, useCurrency } from '@/stores/settingsStore';
 
 export function DashboardPage() {
@@ -39,6 +41,8 @@ export function DashboardPage() {
   const totalLiabilitiesValue = liabilityAssets.reduce((sum, a) => {
     return sum + (toDecimal(a.currentValue)?.toNumber() ?? 0);
   }, 0);
+
+  const previousPeriod = getPreviousPeriodReference(assets ?? []);
 
   // Allocation chart: assets only (liabilities are not asset allocations)
   const allocationByType = nonLiabilityAssets.reduce((acc, asset) => {
@@ -79,6 +83,14 @@ export function DashboardPage() {
           <CardContent>
             <div className="text-2xl font-bold">{netWorth}</div>
             <p className="text-xs text-muted-foreground mt-1">Assets minus liabilities</p>
+            {previousPeriod && (
+              <PeriodChange
+                current={currentValue?.value}
+                reference={previousPeriod.netWorth}
+                date={previousPeriod.date}
+                currency={currentValue?.currency || currency}
+              />
+            )}
           </CardContent>
         </Card>
 
@@ -93,6 +105,14 @@ export function DashboardPage() {
                 {formatMoney(totalAssetsValue, fmtOpts)}
               </div>
               <p className="text-xs text-muted-foreground mt-1">{nonLiabilityAssets.length} active asset{nonLiabilityAssets.length !== 1 ? 's' : ''}</p>
+              {previousPeriod && (
+                <PeriodChange
+                  current={totalAssetsValue}
+                  reference={previousPeriod.totalAssets}
+                  date={previousPeriod.date}
+                  currency={currency}
+                />
+              )}
             </CardContent>
           </Card>
         </a>

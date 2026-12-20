@@ -36,6 +36,18 @@ Monitor asset values over time with snapshots and transaction history.
 
 See your complete net worth across all asset types — loans and liabilities automatically reduce the total via negative snapshot values.
 
+### Change Since the Previous Period
+
+On the dashboard, the **Net Worth** and **Total Assets** cards show how much they moved since your previous entry period, for example `↑ 2.4% vs Nov 18, 2026`. Hover the line to see the change in money.
+
+- **Previous period** — the last entry made in an earlier calendar month than your most recent entry. Entries spread over several days of a month count as one period, and months without entries are skipped.
+- **Assets without a new snapshot** keep their last known value.
+- **Newly acquired assets** count as a rise: the figure measures your wealth, not investment performance.
+- **Sold assets** still count in the previous period if you held them then, so turning an asset into cash is not shown as a gain.
+- Nothing is shown when there is no earlier period, or when the earlier value is zero or negative.
+
+The history chart below leaves sold assets out of every date, so its value at the comparison date can differ.
+
 ### Net Worth History Chart
 
 The chart shows your portfolio value over time and supports **4 filter modes**:
