@@ -32,7 +32,7 @@ The story follows the product name: each asset is a layer, and the stack, minus 
 | File | Role |
 |---|---|
 | `docs/film/data.js` | Invented assets, history and financing figures |
-| `docs/film/scenes.js` | `DURATION` and `render(ctx, t, images)`, a pure function of time |
+| `docs/film/scenes.js` | `DURATION` and `render(ctx, t)`, a pure function of time |
 | `docs/film/index.html` | Live preview |
 | `docs/film/render.mjs` | Exports the MP4 and the poster |
 | `docs/film/film.test.mjs` | Data consistency and published file checks |
@@ -55,3 +55,13 @@ The story follows the product name: each asset is a layer, and the stack, minus 
 - The film must play on a host without range requests.
 - Text must stay readable when the player is about 350 px wide.
 - The published file must carry no audio track and no personal metadata.
+
+## Execution Summary
+
+- **Actual changes:** as planned. The film lasts 45 seconds and weighs 2 MB.
+- **Deviations:** the film closes on the stacked layers and the name instead of the logo, whose source file is too small for 1080p. "Bitcoin" became "Crypto" at the maintainer's request.
+- **Test results:** film tests 7 passed, backend unit 362 and e2e 80 passed, frontend unit 501 passed, docs build and release tooling tests passed. CI on `main` was green before the release. The frontend e2e suite was not run, as no frontend code changed.
+- **Manual check:** playback, seeking, double click and failed download checked in Chromium and WebKit, at desktop and mobile sizes, first against a local server without range support, then on the live site. Not checked on a physical iPhone, nor in the Docker image.
+- **Commits:** `6c7a34c`, `83124bd`.
+- **Release:** [v1.8.1](../../releases/v1-8-1/), tag and GitHub release published.
+- **Key discoveries:** the production host answers range requests with the full file, so the player loads the film whole before playing it.
