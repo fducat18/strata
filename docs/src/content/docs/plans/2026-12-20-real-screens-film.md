@@ -58,6 +58,6 @@ players for videos stored in a repository.
   as the first film. Backend unit (362) and e2e (80), frontend unit (501) and release tooling tests
   passed on a temporary database. The frontend e2e suite was not run, as no frontend code changed.
   Both film pages were played in Chromium and WebKit, at desktop and mobile sizes.
-- **Commit SHA(s)**: see the release commit range of v1.9.1.
+- **Commit SHA(s)**: 4fe71dd, released in [v1.9.1](/docs/releases/v1-9-1/).
 - **Key discovery**: the API accepts 100 requests a minute, so ten years of history are written to
   the temporary database directly. The financing scenario still goes through the API.
