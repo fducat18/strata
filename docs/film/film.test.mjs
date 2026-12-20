@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile, stat } from 'node:fs/promises';
 import test from 'node:test';
 import { ASSETS, FINANCING, LOAN, netWorth, totalAssets, valueAt } from './data.js';
+import { SAMPLE_RATE, compose } from './sound.mjs';
 import { CUE, DURATION, H, POSTER_AT, W, render } from './scenes.js';
 
 const read = (p) => readFile(new URL(p, import.meta.url));
@@ -68,11 +69,30 @@ test('the film source names no real bank or address', async () => {
   assert.doesNotMatch(source, /BNP|Paris|Yaris|Livret|@|\.db\b/i);
 });
 
+test('the soundtrack covers the film, never clips and ends in silence', () => {
+  const channels = compose();
+  const again = compose();
+  channels.forEach((c, i) => assert.ok(Buffer.from(c.buffer).equals(Buffer.from(again[i].buffer)), 'repeatable'));
+  for (const c of channels) {
+    assert.equal(c.length, DURATION * SAMPLE_RATE);
+    assert.ok(c.every((v) => Math.abs(v) < 1), 'finite and within range');
+    for (let t = 1; t < DURATION - 2; t++) {
+      assert.ok(c.subarray(t * SAMPLE_RATE, (t + 1) * SAMPLE_RATE).some((v) => Math.abs(v) > 0.02), `silent at ${t} s`);
+    }
+    assert.ok(c.subarray(-SAMPLE_RATE / 20).every((v) => v === 0));
+  }
+});
+
+test('hovering the play link does not download the film', async () => {
+  // Starlight turns on Astro's link prefetching, which would fetch the MP4 on hover.
+  assert.match(`${await read('../src/components/DemoFilm.astro')}`, /class="play"[^>]*data-astro-prefetch="false"/);
+});
+
 test('the published files are ready for the web', async () => {
   const mp4 = await read('../public/video/strata-demo.mp4');
   assert.ok(mp4.length < 8 * 1024 * 1024);
   assert.ok(mp4.indexOf('moov') < mp4.indexOf('mdat'), 'index must come before the data');
-  assert.equal(mp4.indexOf('mp4a'), -1, 'no audio track');
+  assert.ok(mp4.indexOf('mp4a') > 0, 'audio track');
   assert.ok((await stat(new URL('../public/video/strata-demo.webp', import.meta.url))).size < 300 * 1024);
   assert.ok(POSTER_AT < DURATION && W / H === 16 / 9);
 });

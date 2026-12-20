@@ -110,18 +110,20 @@ High-level flow:
 
 ## Home Page Film
 
-The home page shows a 45-second silent film. It is not a screen recording: `docs/film/scenes.js` draws every frame on a canvas from elapsed time alone, and the result is exported to MP4. All figures come from `docs/film/data.js` and are invented. The film never reads a database, so no personal data can appear in it.
+The home page shows a 45-second film with music. It is not a screen recording: `docs/film/scenes.js` draws every frame on a canvas from elapsed time alone, and the result is exported to MP4. All figures come from `docs/film/data.js` and are invented. The film never reads a database, so no personal data can appear in it.
+
+The music is original and also comes from code: `docs/film/sound.mjs` synthesises it, with accents placed on the scene times (`CUE`) of `scenes.js`. The export mixes it in; the preview shows the picture only.
 
 ```bash
 cd docs
 npm run film:preview   # Live preview with a time slider, http://127.0.0.1:8002/film/index.html
 npm run film:export    # Writes public/video/strata-demo.mp4 and .webp
-npm test               # Checks the figures, every scene, and the published files
+npm test               # Checks the figures, every scene, the soundtrack, and the published files
 ```
 
 Exporting needs `ffmpeg` and the Playwright install of `front/`. The site build does not: the exported files are committed. After changing `film/`, export again and update the text version in `src/components/DemoFilm.astro`.
 
-The player fetches the whole file when the visitor presses play. The production host answers range requests with the full file, and Safari normally needs range support to stream a video.
+The player fetches the whole file when the visitor presses play, then plays it with sound and returns to the poster at the end. The production host answers range requests with the full file, and Safari normally needs range support to stream a video.
 
 ## Running Locally
 
