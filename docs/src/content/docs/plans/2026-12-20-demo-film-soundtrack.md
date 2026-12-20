@@ -28,3 +28,11 @@ The silent home page film feels flat. Add music. This replaces the "silent" deci
 - Film tests and the docs build pass.
 - In Chromium and WebKit, the film plays unmuted after one click and returns to the poster at the end.
 - The file stays under 8 MB and carries no personal metadata.
+
+## Execution Summary
+
+- **Actual changes**: as planned, in `docs/film/`, the player and the docs. Released as v1.8.2.
+- **Deviations**: the hover download fix was added during testing.
+- **Test results**: film tests 9/9, backend unit 362 (97.3% statements) and e2e 80, frontend unit 501 (95.96%), release tooling and docs build pass. The player was checked in Chromium and WebKit, desktop and mobile. Not run: frontend e2e (no frontend change), a real iPhone.
+- **Commits**: `f367357` (feature), `88a2931` (release).
+- **Key discoveries**: Astro's link prefetching applies to any link, including a video file. v1.8.1 was therefore downloading the film on hover. Measured loudness of the published file: -16 LUFS, -3 dBFS peak.

@@ -9,6 +9,7 @@ All Strata release notes, newest first.
 
 | Version | Highlights |
 |---|---|
+| [v1.8.2](./v1-8-2) | Home page film gains an original soundtrack; no more download on hover |
 | [v1.8.1](./v1-8-1) | Home page gains a 45-second silent demo film, drawn by code from invented data |
 | [v1.8.0](./v1-8-0) | Dashboard shows how much Net Worth and Total Assets changed since the previous entry period |
 | [v1.7.0](./v1-7-0) | Spreadsheet export: Export CSV (.zip of 8 denormalized CSVs) and Export .xlsx (8-sheet Excel workbook) for resilience and anti-lock-in |
