@@ -47,4 +47,7 @@ export class AssetResponseDto {
   /** ISO date string derived from the ACQUIRE transaction, if present. */
   @ApiPropertyOptional({ type: String, nullable: true })
   acquisitionDate?: string | null;
+  /** ISO date string derived from the DISPOSE transaction; null while the asset is held. */
+  @ApiPropertyOptional({ type: String, nullable: true })
+  disposalDate?: string | null;
 }

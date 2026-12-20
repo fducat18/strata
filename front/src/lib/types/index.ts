@@ -13,6 +13,7 @@ export interface Asset {
   updatedAt: string;
   currentValue: string | null;
   acquisitionDate?: string | null;
+  disposalDate?: string | null;
 }
 
 export interface AssetType {

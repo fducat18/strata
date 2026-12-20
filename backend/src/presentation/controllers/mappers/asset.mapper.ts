@@ -35,6 +35,8 @@ export function mapAssetToResponse(asset: Asset): AssetResponseDto {
   }));
   const acquireTx = (asset.transactions ?? []).find((t) => t.type === 'ACQUIRE');
   dto.acquisitionDate = acquireTx ? acquireTx.occurredAt.toISOString() : null;
+  const disposeTx = (asset.transactions ?? []).find((t) => t.type === 'DISPOSE');
+  dto.disposalDate = disposeTx ? disposeTx.occurredAt.toISOString() : null;
   return dto;
 }
 

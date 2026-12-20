@@ -124,6 +124,7 @@ describe('Strata API (e2e)', () => {
         .get(`/api/v1/assets/${createdAssetId}`)
         .expect(200);
       expect(res.body.id).toBe(createdAssetId);
+      expect(res.body.disposalDate).toBeNull();
     });
 
     it('PUT /api/v1/assets/:id → updates the asset', async () => {
@@ -158,6 +159,18 @@ describe('Strata API (e2e)', () => {
         .send({ disposalDate: '2025-06-01', disposalPrice: '500.00' })
         .expect(200);
       expect(res.body.disposed).toBe(true);
+    });
+
+    it('GET /api/v1/assets → returns disposed assets with snapshots and disposalDate', async () => {
+      const res = await request(app.getHttpServer())
+        .get('/api/v1/assets')
+        .expect(200);
+      const disposed = res.body.find(
+        (a: { id: string }) => a.id === createdAssetId,
+      );
+      expect(disposed.disposed).toBe(true);
+      expect(disposed.disposalDate).toBe('2025-06-01T00:00:00.000Z');
+      expect(disposed.snapshots.length).toBeGreaterThanOrEqual(1);
     });
   });
 
