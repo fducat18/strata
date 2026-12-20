@@ -20,3 +20,13 @@ Snapshots are entered about once a month. The **Net Worth** and **Total Assets**
 ## Known limit
 
 The Net Worth History chart still leaves out sold assets, so its point at the reference date can differ from the reference used here.
+
+## Execution Summary
+
+- **Actual changes:** as planned. `GET /assets` returns `disposalDate`; `periodChange.ts` computes the reference; `PeriodChange` renders the line on both cards.
+- **Deviations:** none in behaviour. No new endpoint, so no new Bruno request.
+- **Test results:** backend unit 362 passed (97.3% statements), backend e2e 80 passed, frontend unit 501 passed (95.96% statements), frontend e2e 39 passed, docs build and release tooling tests passed. CI on `main` was green before the release.
+- **Manual check:** run against a copy of a real database; the displayed percentages matched an independent SQL calculation.
+- **Commits:** `1311042`, `693768f`, `6a84f40`, `251bfbf`, `c9d06a6`.
+- **Release:** [v1.8.0](../../releases/v1-8-0/), tag and GitHub release published.
+- **Key discoveries:** the asset API exposed the acquisition date but not the sale date, which the calculation needs. The Net Worth History chart leaves sold assets out of past dates, so it can differ from the reference used by the indicator.

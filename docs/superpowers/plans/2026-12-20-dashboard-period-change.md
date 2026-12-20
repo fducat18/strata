@@ -1,6 +1,6 @@
 # Dashboard Period Change Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Show the percentage change since the previous entry period on the Net Worth and Total Assets cards.
 
@@ -33,9 +33,9 @@
 
 **Produces:** `AssetResponseDto.disposalDate?: string | null` (ISO), same on frontend `Asset`.
 
-- [ ] Failing unit test: ISO date from the DISPOSE transaction, `null` without one
-- [ ] Failing e2e assertions: `null` while held; after dispose, `GET /assets` returns the asset with snapshots and `disposalDate` `2025-06-01T00:00:00.000Z`
-- [ ] Implement, mirroring `acquisitionDate`; run both suites; commit
+- [x] Failing unit test: ISO date from the DISPOSE transaction, `null` without one
+- [x] Failing e2e assertions: `null` while held; after dispose, `GET /assets` returns the asset with snapshots and `disposalDate` `2025-06-01T00:00:00.000Z`
+- [x] Implement, mirroring `acquisitionDate`; run both suites; commit
 
 ### Task 2: `front/src/lib/utils/periodChange.ts`
 
@@ -45,21 +45,21 @@
 - `getPreviousPeriodReference(assets: Asset[]): PeriodReference | null`
 - `computeChange(current: MoneyInput, reference: Decimal): { amount: Decimal; ratio: Decimal } | null`
 
-- [ ] Failing tests for every rule in the spec and Review Focus 1, 2, 4, 5
-- [ ] Implement; run; commit
+- [x] Failing tests for every rule in the spec and Review Focus 1, 2, 4, 5
+- [x] Implement; run; commit
 
 ### Task 3: `front/src/components/dashboard/PeriodChange.tsx`
 
 **Consumes:** Task 2. **Produces:** `PeriodChange({ current, reference, date, currency }: { current: MoneyInput; reference: Decimal; date: string; currency: string })`
 
-- [ ] Failing tests: rise, fall, flat, hidden, tooltip with signed amount and date, locale
-- [ ] Failing `DashboardPage` tests: line on both cards, none on Total Liabilities, none with a single period
-- [ ] Failing Playwright test with mocked APIs in `front/e2e/dashboard-period-change.spec.ts`
-- [ ] Implement and wire into `DashboardPage.tsx`; run; commit
+- [x] Failing tests: rise, fall, flat, hidden, tooltip with signed amount and date, locale
+- [x] Failing `DashboardPage` tests: line on both cards, none on Total Liabilities, none with a single period
+- [x] Failing Playwright test with mocked APIs in `front/e2e/dashboard-period-change.spec.ts`
+- [x] Implement and wire into `DashboardPage.tsx`; run; commit
 
 ### Task 4: Verify, document, release
 
-- [ ] Check the real app against a copy of the local database
-- [ ] Update `features.md`, `frontend.md`, `api.md`; build docs
-- [ ] All gates green; review the branch; merge to `main`; push; wait for CI
-- [ ] `npm run release -- 1.8.0`; release notes page and index row; execution summary
+- [x] Check the real app against a copy of the local database
+- [x] Update `features.md`, `frontend.md`, `api.md`; build docs
+- [x] All gates green; review the branch; merge to `main`; push; wait for CI
+- [x] `npm run release -- 1.8.0`; release notes page and index row; execution summary
