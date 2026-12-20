@@ -49,8 +49,8 @@ adapter: node({ mode: 'standalone' }),
 ```
 docs/
 ├── brand/               ← Source of the logo, favicons and app icons (see below)
-├── film/                ← Source of the home page film (see below)
-├── public/video/        ← Exported film and poster
+├── film/                ← Source of the two demo films (see below)
+├── public/video/        ← Exported films and posters
 ├── src/
 │   ├── assets/          ← Logo and static assets
 │   ├── components/      ← Custom components (site title, demo film player)
@@ -122,9 +122,26 @@ npm run film:export    # Writes public/video/strata-demo.mp4 and .webp
 npm test               # Checks the figures, every scene, the soundtrack, and the published files
 ```
 
-Exporting needs `ffmpeg` and the Playwright install of `front/`. The site build does not: the exported files are committed. After changing `film/`, export again and update the text version in `src/components/DemoFilm.astro`.
+Exporting needs `ffmpeg` and the Playwright install of `front/`. The site build does not: the exported files are committed. After changing `film/`, export again and update the text version in `index.mdx`. Both films use the player in `src/components/DemoFilm.astro`.
 
 The player fetches the whole file when the visitor presses play, then plays it with sound and returns to the poster at the end. The production host answers range requests with the full file, and Safari normally needs range support to stream a video.
+
+## Second Film, with Real Screens
+
+`public/video/strata-screens.mp4` lasts 50 seconds, with its own music. It uses the same technique, but its middle scenes show the real application: the dashboard, the history chart, and the financing comparison. It plays on the [Strata App](/docs/strataapp/) page.
+
+`docs/film/screens/app.mjs` starts Strata on a new temporary database filled from `docs/film/data.js`, and deletes it afterwards. The databases in `backend/.data` are never opened. `capture.mjs` photographs the screens at three times their size and records where things are in `layout.json`. `scenes.js` then draws the camera moves, the pointer, and the highlights over the photographs.
+
+```bash
+cd docs
+npm run film:capture                # Photographs the app into film/screens/shots/ (not committed)
+npm run film:preview                # Then open http://127.0.0.1:8002/film/index.html?film=screens
+npm run film:export -- --screens    # Writes public/video/strata-screens.mp4, its poster and the README teaser
+```
+
+The export also writes `strata-screens-teaser.webp`, the silent animated picture in the repository README. GitHub does not play videos stored in a repository, so this picture links to the film on the site. It needs `img2webp` (`brew install webp`).
+
+Capturing needs `backend/dist` and the desktop build of the front end in `front/dist`; `npm run tauri:build` makes both. Capture and export again when the dashboard or the financing page changes, and update the text version in `strataapp.mdx`. `film/draw.js` and `film/synth.mjs` hold the drawing helpers and the synthesiser shared by both films.
 
 ## Logo and Icons
 

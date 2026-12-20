@@ -12,6 +12,7 @@ export const ASSETS = [
 ];
 
 export const LOAN = 102000;
+export const LOAN_START = 150000; // ten years ago
 export const YEARS = { from: 2016, to: 2026 };
 
 // Output of backend/src/application/services/financing-scenario-calculator.ts for these inputs.

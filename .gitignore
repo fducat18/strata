@@ -28,6 +28,9 @@ docs/.astro/
 docs/dist/
 docs/node_modules/
 
+# Photographs of the app for the second film (npm run film:capture)
+docs/film/screens/shots/
+
 # Generated version files (created at build time from git describe)
 front/src/lib/version.ts
 docs/src/lib/version.ts

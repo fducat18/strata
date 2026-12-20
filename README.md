@@ -13,6 +13,12 @@
 
 Strata is a self-hosted personal asset manager that tracks your full net worth — bank accounts, investments, real estate, vehicles, collectibles, anything — across portfolios, snapshots, categories and tags. Backend is a NestJS + Prisma API over SQLite; frontend is an Astro + React + Tailwind UI; both ship in Docker so a fresh laptop is always one command away from a working install.
 
+<a href="https://strata.ducatillon.net/docs/strataapp/">
+  <img src="docs/public/video/strata-screens-teaser.webp" alt="Strata in action: the dashboard, ten years of history and a financing comparison, with invented figures" width="800">
+</a>
+
+▶️ **[Watch the 50-second film with music](https://strata.ducatillon.net/docs/strataapp/)**. Every figure is invented.
+
 📚 **Live documentation:** <https://strata.ducatillon.net/docs/>
 
 ## Repository map

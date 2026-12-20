@@ -1,6 +1,7 @@
 // One continuous animation. render(ctx, t) draws the whole frame from t alone:
 // no state, no randomness, so previewing and exporting give the same pixels.
 import { ASSETS, FINANCING, LOAN, YEARS, netWorth, totalAssets, valueAt } from './data.js';
+import { BAD, BG, CARD, DARK, FONT, GOOD, INK, LINE, SOFT, box, clamp, euro, fade, inOut, lerp, out, seg, text, title } from './draw.js';
 
 export const W = 1280;
 export const H = 720;
@@ -10,26 +11,15 @@ export const POSTER_AT = 18.5;
 // Start time of each scene, in seconds.
 export const CUE = { scattered: 0, stacked: 7, netWorth: 13.2, growth: 20.6, financing: 29.4, close: 39 };
 
-const BG = '#0f172a', CARD = '#1e293b', LINE = '#475569', INK = '#f8fafc', SOFT = '#a8b5c9';
-const DARK = '#0f172a', GOOD = '#34d399', BAD = '#f87171';
-const FONT = '"Inter Variable", sans-serif';
-
-const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-const lerp = (a, b, k) => a + (b - a) * k;
-const seg = (t, start, length) => clamp((t - start) / length);
-const out = (k) => 1 - (1 - k) ** 4;
-const inOut = (k) => (k < 0.5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2);
-const euro = (n) => `€${Math.round(n).toLocaleString('en-US')}`;
-
 // ---- layout ---------------------------------------------------------------
-const SCATTER = [
+export const SCATTER = [
   [90, 240, -5], [850, 540, 4], [490, 215, 4], [470, 500, 3], [130, 540, 5], [880, 180, 5], [880, 350, -4],
 ];
 // Order in which the blocks appear: the three named in the sentence come first.
-const APPEAR = [0.5, 3.5, 1.5, 3.75, 4.0, 2.5, 4.25];
+export const APPEAR = [0.5, 3.5, 1.5, 3.75, 4.0, 2.5, 4.25];
 const STACK_H = [112, 72, 62, 56, 52, 50, 48];
 const GAP = 6, FLOOR = 660;
-const STACK = STACK_H.map((h, i) => ({
+export const STACK = STACK_H.map((h, i) => ({
   y: FLOOR - STACK_H.slice(0, i + 1).reduce((s, v) => s + v + GAP, 0) + GAP,
   h,
 }));
@@ -43,36 +33,6 @@ const LOGO = ASSETS.map((_, i) => ({ x: W / 2 - 130 + i * 12, w: 260 - i * 24, y
 const SAVINGS = 2;
 
 // ---- drawing --------------------------------------------------------------
-function text(ctx, s, x, y, { size = 28, weight = 500, color = INK, align = 'left', alpha = 1, spacing = 0 } = {}) {
-  if (alpha <= 0) return;
-  ctx.save();
-  ctx.globalAlpha *= alpha;
-  ctx.font = `${weight} ${size}px ${FONT}`;
-  ctx.letterSpacing = `${spacing}px`;
-  ctx.fillStyle = color;
-  ctx.textAlign = align;
-  ctx.textBaseline = 'middle';
-  ctx.fillText(s, x, y);
-  ctx.restore();
-}
-
-function box(ctx, x, y, w, h, r, fill) {
-  ctx.beginPath();
-  ctx.roundRect(x, y, w, h, Math.min(r, h / 2, w / 2));
-  ctx.fillStyle = fill;
-  ctx.fill();
-}
-
-/** Headline visible between two times; it slides up slightly as it arrives. */
-function title(ctx, t, from, to, lines, { x = 80, y = 92, size = 58 } = {}) {
-  const k = out(seg(t, from, 0.6));
-  const alpha = k * (1 - seg(t, to - 0.35, 0.35));
-  lines.forEach((line, i) =>
-    text(ctx, line, x, y + i * size * 1.12 + (1 - k) * 18, { size, weight: 750, alpha, spacing: -size * 0.028 }));
-}
-
-const fade = (t, from, to, inLen = 0.5) => seg(t, from, inLen) * (1 - seg(t, to - 0.35, 0.35));
-
 /** Position of block i at time t, for every scene in which it is a plain rectangle. */
 function block(i, t) {
   const [sx, sy, angle] = SCATTER[i];
@@ -222,8 +182,8 @@ function drawFinancing(ctx, t) {
   });
 }
 
-function drawClose(ctx, t) {
-  const c = CUE.close;
+/** Closing scene, shared with the other film. `c` is its start time. */
+export function drawClose(ctx, t, c = CUE.close) {
   ASSETS.forEach((a, i) => {
     const k = out(seg(t, c + 0.15 + i * 0.11, 0.6));
     const b = LOGO[i];

@@ -18,7 +18,21 @@ hero:
 import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
 import DemoFilm from '../../components/DemoFilm.astro';
 
-<DemoFilm />
+<DemoFilm
+  film="strata-demo"
+  alt="Seven assets stacked in layers, next to a net worth of €236,000."
+  caption="45 seconds, with music. Every figure is invented."
+>
+  <li>An apartment, some savings, some LEGO. What is it all worth?</li>
+  <li>Everything you own stacks up, layer by layer, each asset with its value.</li>
+  <li>You own €338,000 and owe €102,000, so your net worth is €236,000.</li>
+  <li>The layers stretch into a chart of ten years of growth.</li>
+  <li>
+    Three ways to pay for a €20,000 car are compared. Paying cash dips into the safety reserve. A part
+    loan costs €947 and a full loan €1,579, and both keep the reserve.
+  </li>
+  <li>Strata. Collect. Track. Grow. Open source, and it runs on your own machine.</li>
+</DemoFilm>
 
 <CardGrid>
 	<LinkCard

@@ -11,16 +11,30 @@
 <canvas width="1920" height="1080"></canvas>
 <input type="range" min="0" step="0.01" aria-label="Time">
 <script type="module">
-  import { render, DURATION, POSTER_AT, W } from './scenes.js';
+  const query = new URLSearchParams(location.search);
+  const screens = query.get('film') === 'screens';
+  const { render, DURATION, POSTER_AT, W, ...film } = await import(screens ? './screens/scenes.js' : './scenes.js');
   const canvas = document.querySelector('canvas');
   const slider = document.querySelector('input');
   const ctx = canvas.getContext('2d');
-  const draw = (t) => { ctx.setTransform(canvas.width / W, 0, 0, canvas.width / W, 0, 0); render(ctx, t); };
+  // The second film also needs the photographs of the app.
+  let stage;
+  if (screens) {
+    const layout = await (await fetch('./screens/layout.json')).json();
+    const shots = Object.fromEntries(await Promise.all(film.shotNames(layout).map(async (name) => {
+      const response = await fetch(`./screens/shots/${name}.png`);
+      if (!response.ok) throw new Error('Photographs missing: run npm run film:capture');
+      return [name, await createImageBitmap(await response.blob())];
+    })));
+    const layer = new OffscreenCanvas(film.WIN.w * film.DENSITY, film.WIN.h * film.DENSITY);
+    stage = { layout, shots, layer: { canvas: layer, ctx: layer.getContext('2d') } };
+  }
+  const draw = (t) => { ctx.setTransform(canvas.width / W, 0, 0, canvas.width / W, 0, 0); render(ctx, t, stage); };
   await document.fonts.load('700 40px "Inter Variable"');
   // Used by render.mjs
   window.film = { DURATION, POSTER_AT, frame(t, type = 'image/png', quality) { draw(t); return canvas.toDataURL(type, quality).split(',')[1]; } };
   slider.max = DURATION;
-  if (!new URLSearchParams(location.search).has('capture')) {
+  if (!query.has('capture')) {
     let start = performance.now();
     slider.oninput = () => { start = performance.now() - slider.value * 1000; };
     const tick = (now) => { const t = ((now - start) / 1000) % DURATION; slider.value = t; draw(Math.max(0, t)); requestAnimationFrame(tick); };

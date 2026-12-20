@@ -2,26 +2,13 @@ import assert from 'node:assert/strict';
 import { readFile, stat } from 'node:fs/promises';
 import test from 'node:test';
 import { ASSETS, FINANCING, LOAN, netWorth, totalAssets, valueAt } from './data.js';
-import { SAMPLE_RATE, compose } from './sound.mjs';
+import { fakeContext } from './fake-context.mjs';
+import { compose } from './sound.mjs';
+import { SAMPLE_RATE } from './synth.mjs';
 import { CUE, DURATION, H, POSTER_AT, W, render } from './scenes.js';
 
 const read = (p) => readFile(new URL(p, import.meta.url));
 
-/** Canvas stand-in that records the text drawn and checks every number it receives. */
-function fakeContext() {
-  const texts = [];
-  const ctx = new Proxy({ globalAlpha: 1 }, {
-    get(target, key) {
-      if (key in target) return target[key];
-      return (...args) => {
-        for (const a of args) if (typeof a === 'number') assert.ok(Number.isFinite(a), `${String(key)} received ${a}`);
-        if (key === 'fillText') texts.push(args[0]);
-        return { width: 100 };
-      };
-    },
-  });
-  return { ctx, texts };
-}
 const textsAt = (t) => { const { ctx, texts } = fakeContext(); render(ctx, t); return texts; };
 
 test('net worth is assets minus the loan', () => {
