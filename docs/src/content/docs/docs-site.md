@@ -48,8 +48,11 @@ adapter: node({ mode: 'standalone' }),
 
 ```
 docs/
+├── film/                ← Source of the home page film (see below)
+├── public/video/        ← Exported film and poster
 ├── src/
 │   ├── assets/          ← Logo and static assets
+│   ├── components/      ← Custom components (site title, demo film player)
 │   ├── content/
 │   │   └── docs/        ← All Markdown pages (one file = one page)
 │   ├── plugins/         ← Custom remark plugins (remark-mermaid.mjs)
@@ -104,6 +107,21 @@ High-level flow:
 1. Browser requests `/docs/...` on `strata.ducatillon.net`
 2. Cloudflare Worker forwards to docs origin (`DOCS_ORIGIN`)
 3. Response returns under the main domain path
+
+## Home Page Film
+
+The home page shows a 45-second silent film. It is not a screen recording: `docs/film/scenes.js` draws every frame on a canvas from elapsed time alone, and the result is exported to MP4. All figures come from `docs/film/data.js` and are invented. The film never reads a database, so no personal data can appear in it.
+
+```bash
+cd docs
+npm run film:preview   # Live preview with a time slider, http://127.0.0.1:8002/film/index.html
+npm run film:export    # Writes public/video/strata-demo.mp4 and .webp
+npm test               # Checks the figures, every scene, and the published files
+```
+
+Exporting needs `ffmpeg` and the Playwright install of `front/`. The site build does not: the exported files are committed. After changing `film/`, export again and update the text version in `src/components/DemoFilm.astro`.
+
+The player fetches the whole file when the visitor presses play. The production host answers range requests with the full file, and Safari normally needs range support to stream a video.
 
 ## Running Locally
 

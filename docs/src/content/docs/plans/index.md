@@ -9,6 +9,7 @@ All Strata implementation plans, newest first. Each plan records the intent, dec
 
 | Plan | Description |
 |---|---|
+| [2026-12-20: Home page demo film](./2026-12-20-home-demo-film) | Add a short silent film to the docs home page, drawn by code from invented data. |
 | [2026-12-20: Dashboard period change indicator](./2026-12-20-dashboard-period-change) | Show the percentage change since the previous entry period on the Net Worth and Total Assets cards. |
 | [2026-10-02: Fix desktop seed reliability, Prisma CLI resolution, and dev seed assets](./2026-10-02-fix-desktop-seed-prisma-cli-and-dev-assets) | Fix desktop startup seed failures and Prisma CLI path resolution, add stock+crypto dev seed assets, and harden install verification. |
 | [2026-10-02: Fix tauri:install startup error from Node resolution](./2026-10-02-fix-tauri-install-node-resolution) | Harden desktop Node binary resolution so Prisma migrate can run when GUI PATH is restricted, and add regression tests plus docs updates. |
